@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romantic Poem Website</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: red; /* Red background */
+            font-family: Arial, sans-serif;
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="lightblue" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'), auto; /* Light blue star-shaped cursor */
+            overflow: hidden; /* Prevent scrollbars */
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Behind the text */
+            pointer-events: none; /* Allow mouse interaction with text */
+        }
+
+        #poem-container {
+            font-size: 2em;
+            line-height: 1.5;
+            z-index: 1; /* Above canvas */
+            position: absolute; /* Ensure absolute centering */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Perfect center */
+        }
+
+        .poem-line {
+            opacity: 0;
+            transition: opacity 1s;
+            margin: 10px 0;
+            color: lightblue; /* Light blue font for poem lines */
+        }
+
+        #final-message {
+            display: none;
+            font-size: 4em; /* Enlarged */
+            font-weight: bold;
+            color: #FF1493; /* Eye-catching hot pink */
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5); /* White glow for catchiness */
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            z-index: 1; /* Above canvas */
+            position: absolute; /* Center it too */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="poem-container">
+        <div class="poem-line">You are the sun that shines brightly throughout my day.</div>
+        <div class="poem-line">You are the gravity that holds me down in every way.</div>
+        <div class="poem-line">You are the moon that shimmers throughout my night.</div>
+        <div class="poem-line">You are stars that glimmer oh so bright.</div>
+    </div>
+    <div id="final-message">happy valentine day my love, i love you so much</div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 2; // Random velocity
+                this.vy = (Math.random() - 0.5) * 2;
+                this.size = Math.random() * 4 + 2; // Larger size: 2-6
+            }
+
+            update() {
+                // Calculate distance to mouse
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                // If close to mouse, flee
+                if (distance < 50) {
+                    const angle = Math.atan2(dy, dx);
+                    this.vx -= Math.cos(angle) * 0.5; // Accelerate away
+                    this.vy -= Math.sin(angle) * 0.5;
+                }
+
+                // Update position
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Wrap around edges
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+
+                // Dampen velocity slightly for natural movement
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+            }
+
+            draw() {
+                ctx.fillStyle = 'white'; // White stars
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const stars = [];
+        for (let i = 0; i < 100; i++) { // 100 stars
+            stars.push(new Star());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Poem animation: Show each line for 6 seconds, then hide it, then show next
+        const lines = document.querySelectorAll('.poem-line');
+        const finalMessage = document.getElementById('final-message');
+        let index = 0;
+
+        function showNextLine() {
+            if (index < lines.length) {
+                lines[index].style.opacity = '1'; // Show line
+                setTimeout(() => {
+                    lines[index].style.opacity = '0'; // Hide after 6 seconds
+                    index++;
+                    setTimeout(showNextLine, 6000); // Wait 6 seconds before showing next
+                }, 6000);
+            } else {
+                finalMessage.style.display = 'block'; // Show final message after all lines
+            }
+        }
+
+        // Start after a brief delay
+        setTimeout(showNextLine, 1000);
+    </script>
+</body>
+</html>
